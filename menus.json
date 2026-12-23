@@ -1,1 +1,75 @@
-{"checked_at":null,"week":null,"restaurants":[]}
+{
+  "checked_at": "2026-12-23T08:35+01:00",
+  "week": 52,
+  "restaurants": [
+    {
+      "name": "Ubåtshallen",
+      "url": "https://www.ubatshallen.se/",
+      "status": "week-not-confirmed",
+      "week": null,
+      "checked_at": "2026-12-23T08:35+01:00",
+      "excerpt": []
+    },
+    {
+      "name": "P2",
+      "url": "https://restaurangp2.se/",
+      "status": "week-not-confirmed",
+      "week": null,
+      "checked_at": "2026-12-23T08:35+01:00",
+      "excerpt": []
+    },
+    {
+      "name": "MiaMarias",
+      "url": "https://miamarias.nu/lunch/",
+      "status": "current-week-source",
+      "week": 52,
+      "checked_at": "2026-12-23T08:35+01:00",
+      "excerpt": [
+        "MiaMarias serverar vällagad lunch med tre dagliga rätter – fisk, kött och vegetariskt. Njut hos oss eller beställ för leverans.",
+        "I lunchmenyn ingår även sallad, bröd, smör, kaffe och dryck.",
+        "Ugnsbakad kummel med röd currysås, rostad spetskål, lime och ris.",
+        "Färsbiffar med potatismos, gräddsås med svamp och rödkålssallad",
+        "Vegetariskt",
+        "Chili sin carne med gräddfil, nachos och koriander.",
+        "Ugnsbakad torsk med gubbaröra, brynt smör och kokt potatis.",
+        "Krämig kycklinggryta med bacon, soltorkade tomater, spenat och",
+        "vitlök, serverad med ris.",
+        "Vegetariskt",
+        "Marockansk sötpotatisgryta med kikärtor, ris och citronyoghurt.",
+        "Ugnsbakad kummel med ris och sallad på råhyvlad pumpa, pak choi och sesam med chili- och",
+        "limevinägrett.",
+        "Fläskfilégryta med äpple, dijon och timjan, serverad med ris.",
+        "Vegetariskt",
+        "Västerbottensrisotto med brynt smör, äpple, grönkål och rostade hasselnötter.",
+        "Ugnsbakad lax med dill- och citronsås, rostad fänkål och kokt potatis.",
+        "Högrevsgryta med rödvin, svamp och smålök, serverad med rostad potatis",
+        "Vegetariskt",
+        "Honungs- och senapsglaserad rotselleri med dillpanko, rostad potatis och rödkålssallad",
+        "med persimon och apelsin.",
+        "Torsdagens soppa",
+        "Ärtsoppa med eller utan fläsk samt pannkaksbuffé.",
+        "Ugnsbakad kolja med persiljesås, potatismos och gröna ärtor.",
+        "Schnitzelfredag! Panerad fläskschnitzel med skysås, rostad potatis och fänkåls- och gurksallad",
+        "med kapris och krasse.",
+        "Vegetariskt",
+        "Krämig sydfransk linsgryta med fänkål, potatis, rotfrukter, vitt vin och timjan."
+      ]
+    },
+    {
+      "name": "Lokal 17",
+      "url": "https://lokal17.se/",
+      "status": "week-not-confirmed",
+      "week": null,
+      "checked_at": "2026-12-23T08:35+01:00",
+      "excerpt": []
+    },
+    {
+      "name": "Varv",
+      "url": "https://www.varvmalmo.com/menus",
+      "status": "week-not-confirmed",
+      "week": null,
+      "checked_at": "2026-12-23T08:35+01:00",
+      "excerpt": []
+    }
+  ]
+}
