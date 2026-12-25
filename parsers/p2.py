@@ -7,7 +7,7 @@ import re
 from html.parser import HTMLParser
 from typing import Any
 
-from menu_contract import CATEGORIES, WEEKDAYS, sha256_bytes
+from menu_contract import CATEGORIES, WEEKDAYS, freshness_failure_reason, sha256_bytes
 
 from .base import MenuParser, ParserContext, SourceDocument
 
@@ -114,6 +114,11 @@ class P2Parser(MenuParser):
             and source_period["iso_year"] == context.current_period["iso_year"]
             and source_period["iso_week"] == context.current_period["iso_week"]
         )
+        failure_reason = None if freshness_verified and structure_complete else freshness_failure_reason(
+            source_period,
+            context.current_period,
+            structure_complete=structure_complete,
+        )
         if not freshness_verified or not structure_complete:
             reason = (
                 "Menu structure found, but current ISO week and year were not verified."
@@ -123,6 +128,8 @@ class P2Parser(MenuParser):
             self._downgrade_open_days(days, reason)
 
         freshness: dict[str, Any] = {"verified": freshness_verified}
+        if failure_reason:
+            freshness["failure_reason"] = failure_reason
         if freshness_verified:
             freshness.update({
                 "method": "explicit_iso_week_and_year",
@@ -167,7 +174,15 @@ class P2Parser(MenuParser):
             if any("stängt" in slot["description"].casefold() for slot in slots):
                 evidence_id = f"{day}-closure"
                 evidence.append({"id": evidence_id, "type": "explicit_closure", "quote": next(slot["description"] for slot in slots if "stängt" in slot["description"].casefold()), "location": "lunchmeny_container"})
-                days[day] = {"status": "closed", "reason": "source_explicitly_marks_closed"}
+                days[day] = {
+                    "status": "closed",
+                    "reason": "source_explicitly_marks_closed",
+                    "closure": {
+                        "origin": "official_source",
+                        "reason": "source_explicitly_marks_closed",
+                        "evidence_refs": [evidence_id],
+                    },
+                }
                 continue
 
             classified: list[tuple[str, str, str]] = []

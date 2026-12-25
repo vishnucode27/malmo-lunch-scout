@@ -11,6 +11,16 @@ CATEGORIES = ("meat", "fish", "vegetarian")
 WEEKDAYS = ("mon", "tue", "wed", "thu", "fri")
 CATEGORY_STATES = ("confirmed", "not_offered", "absent", "not_confirmed", "unavailable")
 DAY_STATES = ("open", "closed", "unknown")
+FRESHNESS_FAILURE_REASONS = (
+    "missing_iso_period",
+    "previous_period",
+    "wrong_period",
+    "incomplete_source",
+    "source_unavailable",
+    "holiday_closure",
+)
+CLOSURE_ORIGINS = ("official_source", "configured_registry")
+WEEKLY_CATEGORIES = ("vegetarian",)
 
 
 class ContractError(ValueError):
@@ -97,12 +107,106 @@ def _validate_category(category: Any, path: str, *, current_verified: bool, day_
         _validate_item(item, f"{path}.unclassified_items[{index}]")
 
 
+def _validate_weekly_category(category: Any, path: str, *, current_verified: bool) -> None:
+    _require(_is_mapping(category), f"{path} must be an object")
+    _require(category.get("scope") == "week", f"{path}.scope must be week")
+    state = category.get("state")
+    _require(state in CATEGORY_STATES, f"{path}.state is invalid")
+    coverage = category.get("coverage")
+    _require(coverage in ("complete", "partial", "unknown"), f"{path}.coverage is invalid")
+    applies_to = category.get("applies_to")
+    _require(
+        isinstance(applies_to, list)
+        and bool(applies_to)
+        and len(applies_to) == len(set(applies_to))
+        and all(day in WEEKDAYS for day in applies_to),
+        f"{path}.applies_to must contain unique weekdays",
+    )
+    items = category.get("items", [])
+    _require(isinstance(items, list), f"{path}.items must be a list")
+    for index, item in enumerate(items):
+        _validate_item(item, f"{path}.items[{index}]")
+    if state == "confirmed":
+        _require(current_verified, f"{path}: confirmed requires verified current data")
+        _require(coverage == "complete" and bool(items), f"{path}: confirmed requires complete items")
+    elif state == "absent":
+        _require(current_verified and coverage == "complete" and not items, f"{path}: absent requires verified complete coverage")
+        _require(category.get("evidence_refs"), f"{path}: absent requires evidence_refs")
+    elif state in ("not_offered", "not_confirmed", "unavailable"):
+        _require(not items, f"{path}: {state} cannot contain displayable items")
+    if state == "not_offered":
+        _require(category.get("evidence_refs"), f"{path}: not_offered requires evidence_refs")
+    if state == "not_confirmed":
+        _require(category.get("reason"), f"{path}: not_confirmed requires reason")
+
+
+def _validate_closure(closure: Any, path: str) -> None:
+    _require(_is_mapping(closure), f"{path} must be an object")
+    _require(closure.get("origin") in CLOSURE_ORIGINS, f"{path}.origin is invalid")
+    _require(isinstance(closure.get("reason"), str) and closure["reason"], f"{path}.reason is required")
+    refs = closure.get("evidence_refs", [])
+    _require(isinstance(refs, list) and all(isinstance(ref, str) for ref in refs), f"{path}.evidence_refs must be strings")
+
+
+def freshness_failure_reason(
+    source_period: Mapping[str, Any] | None,
+    current_period: Mapping[str, Any],
+    *,
+    structure_complete: bool,
+    holiday_closure: bool = False,
+) -> str:
+    """Return the conservative reason a retrieved menu is not current."""
+
+    if holiday_closure:
+        return "holiday_closure"
+    if not structure_complete:
+        return "incomplete_source"
+    if not source_period:
+        return "missing_iso_period"
+    source_key = (source_period.get("iso_year"), source_period.get("iso_week"))
+    current_key = (current_period.get("iso_year"), current_period.get("iso_week"))
+    if source_key < current_key:
+        return "previous_period"
+    return "wrong_period"
+
+
+def effective_category_for_day(current: Mapping[str, Any], day: str, category_name: str) -> Mapping[str, Any] | None:
+    """Resolve a safe category for one day, with daily data taking precedence.
+
+    Closed days and unverified current data never return displayable category data.
+    A confirmed daily vegetarian category wins over a confirmed weekly category;
+    an explicit daily absence can use the verified weekly fallback.
+    """
+
+    if category_name not in CATEGORIES or day not in WEEKDAYS:
+        return None
+    freshness = current.get("freshness", {})
+    if not isinstance(freshness, Mapping) or freshness.get("verified") is not True:
+        return None
+    day_record = current.get("days", {}).get(day, {})
+    if not isinstance(day_record, Mapping) or day_record.get("status") != "open":
+        return None
+    daily_categories = day_record.get("categories", {})
+    daily = daily_categories.get(category_name) if isinstance(daily_categories, Mapping) else None
+    if isinstance(daily, Mapping):
+        if daily.get("state") == "confirmed":
+            return daily
+        if daily.get("state") in {"not_offered", "not_confirmed", "unavailable"}:
+            return None
+    weekly_categories = current.get("weekly_categories", {})
+    weekly = weekly_categories.get(category_name) if isinstance(weekly_categories, Mapping) else None
+    if isinstance(weekly, Mapping) and weekly.get("state") == "confirmed" and day in weekly.get("applies_to", []):
+        return weekly
+    return daily if isinstance(daily, Mapping) and daily.get("state") == "absent" else None
+
+
 def _validate_current(current: Any, path: str, root_period: Mapping[str, Any]) -> None:
     _require(_is_mapping(current), f"{path} must be an object")
     freshness = current.get("freshness")
     _require(_is_mapping(freshness), f"{path}.freshness must be an object")
     verified = freshness.get("verified") is True
     if verified:
+        _require(freshness.get("failure_reason") is None, f"{path}.failure_reason must be absent when verified")
         _validate_period(freshness, f"{path}.freshness")
         _require(freshness["iso_year"] == root_period["iso_year"], f"{path}: ISO year does not match root period")
         _require(freshness["iso_week"] == root_period["iso_week"], f"{path}: ISO week does not match root period")
@@ -111,6 +215,10 @@ def _validate_current(current: Any, path: str, root_period: Mapping[str, Any]) -
             "explicit_date_range",
             "restaurant_specific_rule",
         }, f"{path}: invalid freshness method")
+    else:
+        failure_reason = freshness.get("failure_reason")
+        if failure_reason is not None:
+            _require(failure_reason in FRESHNESS_FAILURE_REASONS, f"{path}.failure_reason is invalid")
 
     days = current.get("days")
     _require(_is_mapping(days), f"{path}.days must be an object")
@@ -122,6 +230,8 @@ def _validate_current(current: Any, path: str, root_period: Mapping[str, Any]) -
         if day_state == "closed":
             _require(record.get("reason"), f"{path}.days.{day}: closed requires reason")
             _require("categories" not in record, f"{path}.days.{day}: closed day cannot have categories")
+            if "closure" in record:
+                _validate_closure(record["closure"], f"{path}.days.{day}.closure")
             continue
         categories = record.get("categories")
         _require(_is_mapping(categories), f"{path}.days.{day}.categories must be an object")
@@ -133,6 +243,12 @@ def _validate_current(current: Any, path: str, root_period: Mapping[str, Any]) -
                 current_verified=verified,
                 day_open=day_state == "open",
             )
+
+    weekly_categories = current.get("weekly_categories", {})
+    _require(_is_mapping(weekly_categories), f"{path}.weekly_categories must be an object")
+    for category_name, category in weekly_categories.items():
+        _require(category_name in WEEKLY_CATEGORIES, f"{path}.weekly_categories has invalid category {category_name}")
+        _validate_weekly_category(category, f"{path}.weekly_categories.{category_name}", current_verified=verified)
 
 
 def validate_document(document: Mapping[str, Any]) -> None:

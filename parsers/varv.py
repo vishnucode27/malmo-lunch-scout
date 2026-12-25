@@ -7,7 +7,7 @@ import re
 from html.parser import HTMLParser
 from typing import Any
 
-from menu_contract import CATEGORIES, WEEKDAYS, sha256_bytes
+from menu_contract import CATEGORIES, WEEKDAYS, freshness_failure_reason, sha256_bytes
 
 from .base import MenuParser, ParserContext, SourceDocument
 
@@ -157,6 +157,13 @@ class VarvParser(MenuParser):
             source_period
             and source_period["iso_year"] == context.current_period["iso_year"]
             and source_period["iso_week"] == context.current_period["iso_week"]
+            and not global_closure
+        )
+        failure_reason = None if freshness_verified and structure_complete else freshness_failure_reason(
+            source_period,
+            context.current_period,
+            structure_complete=structure_complete,
+            holiday_closure=global_closure,
         )
         if not freshness_verified or not structure_complete:
             reason = (
@@ -167,6 +174,8 @@ class VarvParser(MenuParser):
             self._downgrade_open_days(days, reason)
 
         freshness: dict[str, Any] = {"verified": freshness_verified}
+        if failure_reason:
+            freshness["failure_reason"] = failure_reason
         if freshness_verified:
             freshness.update({
                 "method": "explicit_iso_week_and_year",
@@ -209,7 +218,15 @@ class VarvParser(MenuParser):
             if len(dishes) == 1 and "closed" in dishes[0].casefold():
                 evidence_id = f"{day}-closure"
                 evidence.append({"id": evidence_id, "type": "explicit_closure", "quote": dishes[0], "location": "#varv-lunch"})
-                days[day] = {"status": "closed", "reason": "source_explicitly_marks_closed"}
+                days[day] = {
+                    "status": "closed",
+                    "reason": "source_explicitly_marks_closed",
+                    "closure": {
+                        "origin": "official_source",
+                        "reason": "source_explicitly_marks_closed",
+                        "evidence_refs": [evidence_id],
+                    },
+                }
                 continue
             if len(dishes) != 2 or any(not dish for dish in dishes):
                 all_complete = False
@@ -249,7 +266,15 @@ class VarvParser(MenuParser):
 
         if parser.closure_notices and not parser.days:
             for day in WEEKDAYS:
-                days[day] = {"status": "closed", "reason": "source_explicitly_marks_holiday_closure"}
+                days[day] = {
+                    "status": "closed",
+                    "reason": "source_explicitly_marks_holiday_closure",
+                    "closure": {
+                        "origin": "official_source",
+                        "reason": "source_explicitly_marks_holiday_closure",
+                        "evidence_refs": [f"closure-{index}" for index, _ in enumerate(parser.closure_notices, start=1)],
+                    },
+                }
             all_complete = True
         return days, all_complete
 

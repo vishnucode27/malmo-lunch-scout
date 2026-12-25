@@ -6,7 +6,7 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 
-from menu_contract import ContractError, CATEGORIES, validate_document
+from menu_contract import ContractError, CATEGORIES, effective_category_for_day, validate_document
 from parsers import MiaMariasParser, ParserContext, SourceDocument
 from registry import add_restaurant, active_restaurants, remove_restaurant, set_enabled, validate_registry
 from update_menus import apply_configured_closures, previous_verified_data, unavailable_record
@@ -52,6 +52,187 @@ def document_with(*restaurants: dict) -> dict:
 
 
 class ContractTests(unittest.TestCase):
+    def test_confirmed_weekly_vegetarian_category_is_valid(self) -> None:
+        restaurant = parse_fixture("miamarias_tabbed.html")
+        restaurant["current"]["weekly_categories"] = {
+            "vegetarian": {
+                "scope": "week",
+                "state": "confirmed",
+                "coverage": "complete",
+                "applies_to": ["mon", "tue", "wed", "thu", "fri"],
+                "items": [{"text_sv": "TEST veckans vegetariska", "evidence_refs": ["weekly-veg"]}],
+            }
+        }
+        validate_document(document_with(restaurant))
+
+    def test_weekly_vegetarian_can_apply_to_multiple_weekdays(self) -> None:
+        restaurant = parse_fixture("miamarias_tabbed.html")
+        weekly = {
+            "scope": "week",
+            "state": "confirmed",
+            "coverage": "complete",
+            "applies_to": ["mon", "wed", "fri"],
+            "items": [{"text_sv": "TEST veckans rätt", "evidence_refs": ["weekly-veg"]}],
+        }
+        restaurant["current"]["weekly_categories"] = {"vegetarian": weekly}
+        validate_document(document_with(restaurant))
+        self.assertIn("vegetarian", restaurant["current"]["days"]["mon"]["categories"])
+        self.assertEqual(weekly["applies_to"], ["mon", "wed", "fri"])
+
+    def test_daily_confirmed_vegetarian_remains_separate_from_weekly_data(self) -> None:
+        restaurant = parse_fixture("miamarias_tabbed.html")
+        daily_text = restaurant["current"]["days"]["mon"]["categories"]["vegetarian"]["items"][0]["text_sv"]
+        restaurant["current"]["weekly_categories"] = {
+            "vegetarian": {
+                "scope": "week",
+                "state": "confirmed",
+                "coverage": "complete",
+                "applies_to": ["mon"],
+                "items": [{"text_sv": "TEST veckans fallback", "evidence_refs": ["weekly-veg"]}],
+            }
+        }
+        validate_document(document_with(restaurant))
+        self.assertEqual(
+            restaurant["current"]["days"]["mon"]["categories"]["vegetarian"]["items"][0]["text_sv"],
+            daily_text,
+        )
+
+    def test_daily_confirmed_vegetarian_takes_precedence_in_effective_resolution(self) -> None:
+        restaurant = parse_fixture("miamarias_tabbed.html")
+        restaurant["current"]["weekly_categories"] = {
+            "vegetarian": {
+                "scope": "week",
+                "state": "confirmed",
+                "coverage": "complete",
+                "applies_to": ["mon"],
+                "items": [{"text_sv": "TEST weekly fallback", "evidence_refs": ["weekly"]}],
+            }
+        }
+        effective = effective_category_for_day(restaurant["current"], "mon", "vegetarian")
+        self.assertEqual(effective["items"][0]["text_sv"], restaurant["current"]["days"]["mon"]["categories"]["vegetarian"]["items"][0]["text_sv"])
+
+    def test_weekly_fallback_applies_only_to_listed_weekdays(self) -> None:
+        restaurant = parse_fixture("miamarias_tabbed.html")
+        restaurant["current"]["days"]["tue"]["categories"]["vegetarian"] = {
+            "state": "absent",
+            "coverage": "complete",
+            "evidence_refs": ["tue-no-daily-vegetarian"],
+        }
+        restaurant["current"]["weekly_categories"] = {
+            "vegetarian": {
+                "scope": "week",
+                "state": "confirmed",
+                "coverage": "complete",
+                "applies_to": ["tue", "thu"],
+                "items": [{"text_sv": "TEST weekly vegetarian", "evidence_refs": ["weekly"]}],
+            }
+        }
+        validate_document(document_with(restaurant))
+        self.assertEqual(effective_category_for_day(restaurant["current"], "tue", "vegetarian")["items"][0]["text_sv"], "TEST weekly vegetarian")
+        self.assertEqual(effective_category_for_day(restaurant["current"], "mon", "vegetarian")["state"], "confirmed")
+
+    def test_weekly_data_does_not_override_closed_day_or_unverified_data(self) -> None:
+        restaurant = parse_fixture("miamarias_tabbed.html")
+        restaurant["current"]["weekly_categories"] = {
+            "vegetarian": {
+                "scope": "week",
+                "state": "confirmed",
+                "coverage": "complete",
+                "applies_to": ["wed"],
+                "items": [{"text_sv": "TEST weekly vegetarian", "evidence_refs": ["weekly"]}],
+            }
+        }
+        restaurant["current"]["days"]["wed"] = {
+            "status": "closed",
+            "reason": "source_explicitly_marks_closed",
+            "closure": {"origin": "official_source", "reason": "holiday", "evidence_refs": ["wed-closure"]},
+        }
+        self.assertIsNone(effective_category_for_day(restaurant["current"], "wed", "vegetarian"))
+        restaurant["current"]["freshness"]["verified"] = False
+        restaurant["current"]["freshness"].pop("iso_year", None)
+        restaurant["current"]["freshness"].pop("iso_week", None)
+        restaurant["current"]["freshness"].pop("method", None)
+        restaurant["current"]["freshness"]["failure_reason"] = "holiday_closure"
+        self.assertIsNone(effective_category_for_day(restaurant["current"], "mon", "vegetarian"))
+
+    def test_invalid_weekly_category_is_rejected(self) -> None:
+        restaurant = parse_fixture("miamarias_tabbed.html")
+        restaurant["current"]["weekly_categories"] = {
+            "meat": {
+                "scope": "week",
+                "state": "confirmed",
+                "coverage": "complete",
+                "applies_to": ["mon"],
+                "items": [{"text_sv": "TEST fel kategori", "evidence_refs": ["weekly"]}],
+            }
+        }
+        with self.assertRaises(ContractError):
+            validate_document(document_with(restaurant))
+
+    def test_unverified_weekly_vegetarian_cannot_be_confirmed(self) -> None:
+        restaurant = parse_fixture("miamarias_previous_week.html")
+        restaurant["current"]["weekly_categories"] = {
+            "vegetarian": {
+                "scope": "week",
+                "state": "confirmed",
+                "coverage": "complete",
+                "applies_to": ["mon"],
+                "items": [{"text_sv": "TEST stale weekly", "evidence_refs": ["weekly"]}],
+            }
+        }
+        with self.assertRaises(ContractError):
+            validate_document(document_with(restaurant))
+
+    def test_all_supported_freshness_failure_reasons_are_valid(self) -> None:
+        reasons = ("missing_iso_period", "previous_period", "wrong_period", "incomplete_source", "source_unavailable", "holiday_closure")
+        for reason in reasons:
+            with self.subTest(reason=reason):
+                restaurant = parse_fixture("miamarias_previous_week.html")
+                restaurant["current"]["freshness"]["failure_reason"] = reason
+                validate_document(document_with(restaurant))
+
+    def test_verified_freshness_cannot_have_failure_reason(self) -> None:
+        restaurant = parse_fixture("miamarias_tabbed.html")
+        restaurant["current"]["freshness"]["failure_reason"] = "wrong_period"
+        with self.assertRaises(ContractError):
+            validate_document(document_with(restaurant))
+
+    def test_invalid_freshness_failure_reason_is_rejected(self) -> None:
+        restaurant = parse_fixture("miamarias_previous_week.html")
+        restaurant["current"]["freshness"]["failure_reason"] = "made_up_reason"
+        with self.assertRaises(ContractError):
+            validate_document(document_with(restaurant))
+
+    def test_official_source_closure_has_structured_origin(self) -> None:
+        restaurant = parse_fixture("miamarias_tabbed.html")
+        closure = restaurant["current"]["days"]["wed"]["closure"]
+        self.assertEqual(closure["origin"], "official_source")
+        self.assertTrue(closure["evidence_refs"])
+        validate_document(document_with(restaurant))
+
+    def test_configured_registry_closure_has_structured_origin(self) -> None:
+        restaurant = parse_fixture("miamarias_tabbed.html")
+        apply_configured_closures(
+            restaurant,
+            {"closure_periods": [{"start_on": "2026-12-22", "end_on": "2026-12-22", "reason": "holiday"}]},
+            PERIOD,
+        )
+        closure = restaurant["current"]["days"]["tue"]["closure"]
+        self.assertEqual(closure["origin"], "configured_registry")
+        self.assertEqual(closure["evidence_refs"], [])
+        validate_document(document_with(restaurant))
+
+    def test_missing_closure_origin_remains_backward_compatible(self) -> None:
+        restaurant = parse_fixture("miamarias_tabbed.html")
+        restaurant["current"]["days"]["wed"].pop("closure")
+        validate_document(document_with(restaurant))
+
+    def test_invalid_closure_origin_is_rejected(self) -> None:
+        restaurant = parse_fixture("miamarias_tabbed.html")
+        restaurant["current"]["days"]["wed"]["closure"]["origin"] = "inferred"
+        with self.assertRaises(ContractError):
+            validate_document(document_with(restaurant))
+
     def test_iso_year_and_week_validation(self) -> None:
         restaurant = parse_fixture("miamarias_tabbed.html")
         validate_document(document_with(restaurant))
@@ -62,11 +243,13 @@ class ContractTests(unittest.TestCase):
     def test_previous_week_menu_is_not_verified(self) -> None:
         restaurant = parse_fixture("miamarias_previous_week.html")
         self.assertFalse(restaurant["current"]["freshness"]["verified"])
+        self.assertEqual(restaurant["current"]["freshness"]["failure_reason"], "incomplete_source")
         self.assertEqual(restaurant["source"]["coverage"], "partial")
 
     def test_incomplete_source_is_partial_and_not_confirmed(self) -> None:
         restaurant = parse_fixture("miamarias_incomplete_tabbed.html")
         self.assertEqual(restaurant["source"]["coverage"], "partial")
+        self.assertEqual(restaurant["current"]["freshness"]["failure_reason"], "incomplete_source")
         monday = restaurant["current"]["days"]["mon"]
         self.assertEqual(monday["categories"]["fish"]["state"], "not_confirmed")
         self.assertEqual(monday["categories"]["meat"]["state"], "not_confirmed")
@@ -79,6 +262,7 @@ class ContractTests(unittest.TestCase):
             ParserContext(PERIOD, "miamarias", "https://miamarias.nu/lunch/"),
         )
         self.assertEqual(restaurant["source"]["coverage"], "partial")
+        self.assertEqual(restaurant["current"]["freshness"]["failure_reason"], "incomplete_source")
         self.assertEqual(restaurant["current"]["days"]["mon"]["categories"]["fish"]["state"], "not_confirmed")
 
     def test_ambiguous_classification_is_not_confirmed(self) -> None:
@@ -124,6 +308,7 @@ class ContractTests(unittest.TestCase):
             for day in record["current"]["days"].values()
             for category in day["categories"].values()
         ))
+        self.assertEqual(record["current"]["freshness"]["failure_reason"], "source_unavailable")
 
     def test_last_known_good_is_separate_and_previous(self) -> None:
         restaurant = parse_fixture("miamarias_tabbed.html")

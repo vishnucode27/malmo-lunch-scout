@@ -87,6 +87,7 @@ class UbåtshallenParserTests(unittest.TestCase):
     def test_explicit_holiday_closure_has_no_menu_categories(self) -> None:
         restaurant = parse_fixture("ubatshallen_closed.html")
         self.assertEqual(restaurant["source"]["coverage"], "complete")
+        self.assertEqual(restaurant["current"]["freshness"]["failure_reason"], "holiday_closure")
         self.assertTrue(all(day["status"] == "closed" for day in restaurant["current"]["days"].values()))
         validate_document(document_with(restaurant))
 

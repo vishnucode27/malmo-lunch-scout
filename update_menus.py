@@ -53,7 +53,7 @@ def unavailable_record(restaurant: dict, now: dt.datetime, reason: str) -> dict:
             "evidence": [],
         },
         "current": {
-            "freshness": {"verified": False},
+            "freshness": {"verified": False, "failure_reason": "source_unavailable"},
             "days": {
                 day: {
                     "status": "unknown",
@@ -103,9 +103,17 @@ def apply_configured_closures(record: dict, restaurant: dict, period: dict[str, 
         for offset, day in enumerate(WEEKDAYS):
             day_date = week_start + dt.timedelta(days=offset)
             if start_on <= day_date <= end_on:
+                existing = record["current"]["days"].get(day, {})
+                if existing.get("status") == "closed" and existing.get("closure", {}).get("origin") == "official_source":
+                    continue
                 record["current"]["days"][day] = {
                     "status": "closed",
                     "reason": f"configured_closure:{closure['reason']}",
+                    "closure": {
+                        "origin": "configured_registry",
+                        "reason": closure["reason"],
+                        "evidence_refs": [],
+                    },
                 }
     return record
 

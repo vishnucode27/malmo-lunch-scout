@@ -7,7 +7,7 @@ import re
 from html.parser import HTMLParser
 from typing import Any
 
-from menu_contract import CATEGORIES, WEEKDAYS, sha256_bytes
+from menu_contract import CATEGORIES, WEEKDAYS, freshness_failure_reason, sha256_bytes
 
 from .base import MenuParser, ParserContext, SourceDocument
 
@@ -129,6 +129,11 @@ class MiaMariasParser(MenuParser):
             and source_period["iso_year"] == context.current_period["iso_year"]
             and source_period["iso_week"] == context.current_period["iso_week"]
         )
+        failure_reason = None if freshness_verified and structure_complete else freshness_failure_reason(
+            source_period,
+            context.current_period,
+            structure_complete=structure_complete,
+        )
         if not freshness_verified or not structure_complete:
             for record in days.values():
                 if record["status"] == "open":
@@ -144,6 +149,8 @@ class MiaMariasParser(MenuParser):
                             )
 
         freshness: dict[str, Any] = {"verified": freshness_verified}
+        if failure_reason:
+            freshness["failure_reason"] = failure_reason
         if freshness_verified:
             freshness.update({
                 "method": "explicit_iso_week_and_year",
@@ -217,7 +224,17 @@ class MiaMariasParser(MenuParser):
                 continue
             first_heading = blocks[0][1].casefold()
             if first_heading in {"stängt", "stängt!"}:
-                days[day] = {"status": "closed", "reason": "source_explicitly_marks_closed"}
+                evidence_id = f"{day}-closure"
+                evidence.append({"id": evidence_id, "type": "explicit_closure", "quote": blocks[0][1], "location": "tabpanel"})
+                days[day] = {
+                    "status": "closed",
+                    "reason": "source_explicitly_marks_closed",
+                    "closure": {
+                        "origin": "official_source",
+                        "reason": "source_explicitly_marks_closed",
+                        "evidence_refs": [evidence_id],
+                    },
+                }
                 continue
 
             categories: dict[str, Any] = {}

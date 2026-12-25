@@ -55,6 +55,7 @@ class P2ParserTests(unittest.TestCase):
         previous = replace(previous, raw_bytes=previous.raw_bytes.replace(b"Vecka 52, 2026", b"Vecka 51, 2026"))
         record = P2Parser().parse(previous, ParserContext(PERIOD, "p2", "https://restaurangp2.se/"))
         self.assertFalse(record["current"]["freshness"]["verified"])
+        self.assertEqual(record["current"]["freshness"]["failure_reason"], "previous_period")
         self.assertEqual(record["current"]["days"]["mon"]["categories"]["meat"]["state"], "not_confirmed")
 
     def test_week_number_without_year_is_not_current_evidence(self) -> None:
@@ -62,6 +63,7 @@ class P2ParserTests(unittest.TestCase):
         source = replace(source, raw_bytes=source.raw_bytes.replace(b"Vecka 52, 2026", b"Vecka 52"))
         record = P2Parser().parse(source, ParserContext(PERIOD, "p2", "https://restaurangp2.se/"))
         self.assertFalse(record["current"]["freshness"]["verified"])
+        self.assertEqual(record["current"]["freshness"]["failure_reason"], "missing_iso_period")
         self.assertEqual(record["source"]["coverage"], "complete")
         self.assertEqual(record["current"]["days"]["mon"]["categories"]["fish"]["state"], "not_confirmed")
 

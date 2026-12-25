@@ -95,6 +95,7 @@ class VarvParserTests(unittest.TestCase):
     def test_explicit_holiday_closure_does_not_create_missing_dishes(self) -> None:
         restaurant = parse_fixture("varv_holiday_closed.html")
         self.assertEqual(restaurant["source"]["coverage"], "complete")
+        self.assertEqual(restaurant["current"]["freshness"]["failure_reason"], "holiday_closure")
         self.assertTrue(all(day["status"] == "closed" for day in restaurant["current"]["days"].values()))
         validate_document(document_with(restaurant))
 
