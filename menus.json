@@ -1,46 +1,13 @@
 {
-  "checked_at": "2026-12-25T08:18+01:00",
-  "week": 52,
-  "restaurants": [
-    {
-      "name": "Ubåtshallen",
-      "url": "https://www.ubatshallen.se/",
-      "status": "week-not-confirmed",
-      "week": null,
-      "checked_at": "2026-12-25T08:18+01:00",
-      "excerpt": []
-    },
-    {
-      "name": "P2",
-      "url": "https://restaurangp2.se/",
-      "status": "week-not-confirmed",
-      "week": null,
-      "checked_at": "2026-12-25T08:18+01:00",
-      "excerpt": []
-    },
-    {
-      "name": "MiaMarias",
-      "url": "https://miamarias.nu/lunch/",
-      "status": "week-not-confirmed",
-      "week": null,
-      "checked_at": "2026-12-25T08:18+01:00",
-      "excerpt": []
-    },
-    {
-      "name": "Lokal 17",
-      "url": "https://lokal17.se/",
-      "status": "week-not-confirmed",
-      "week": null,
-      "checked_at": "2026-12-25T08:18+01:00",
-      "excerpt": []
-    },
-    {
-      "name": "Varv",
-      "url": "https://www.varvmalmo.com/menus",
-      "status": "week-not-confirmed",
-      "week": null,
-      "checked_at": "2026-12-25T08:18+01:00",
-      "excerpt": []
-    }
-  ]
+  "schema_version": 2,
+  "generated_at": "2026-12-25T08:18+01:00",
+  "timezone": "Europe/Stockholm",
+  "current_period": {
+    "iso_year": 2026,
+    "iso_week": 52,
+    "starts_on": "2026-12-21",
+    "ends_on": "2026-12-27"
+  },
+  "category_order": ["meat", "fish", "vegetarian"],
+  "restaurants": []
 }

@@ -1,1 +1,56 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Malmö Lunch Scout</title><style>body{font:16px system-ui;background:#f4f8f6;color:#163e34;margin:0}header{background:#145044;color:white;padding:34px 5%}main{max-width:1050px;margin:auto;padding:20px}h1{margin:0}.note{background:#fff3d8;border-radius:12px;padding:15px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:15px}.card{background:white;border:1px solid #dce8e2;border-radius:16px;padding:20px}a{color:#12634e}button{padding:9px;border-radius:8px;border:1px solid #b9c9c3;background:white}details{margin-top:12px}summary{cursor:pointer}small{color:#526e66}footer{margin:30px 0}</style></head><body><header><h1>🍽️ Malmö Lunch Scout</h1><p>Your five lunch favourites in Dockan</p></header><main><div class="note" id="status" aria-live="polite">Checking menu update status…</div><p>Menus are checked automatically on weekdays. A current-week label means the source mentions this week, not that every dish has been verified. Always confirm holiday hours and dishes with the restaurant.</p><section class="grid" id="cards"></section><footer><small>Source snapshots are updated by GitHub Actions. Unavailable menus are not replaced with guesses.</small></footer></main><script>const places=[['Ubåtshallen','https://www.ubatshallen.se/'],['P2','https://restaurangp2.se/'],['MiaMarias','https://miamarias.nu/lunch/'],['Lokal 17','https://lokal17.se/'],['Varv','https://www.varvmalmo.com/menus']];const cards=document.querySelector('#cards'),status=document.querySelector('#status');async function start(){let data;try{let r=await fetch('./menus.json?t='+Date.now());if(!r.ok)throw Error('HTTP');data=await r.json()}catch(e){data=null}const entries=new Map((data?.restaurants||[]).map(x=>[x.name,x]));status.textContent=data?.checked_at?'Last checked: '+data.checked_at.replace('T',' ')+' (Malmö time) · ISO week '+data.week:'Automatic checks have not run yet. Open official menus below.';for(const [name,url] of places){let item=entries.get(name),card=document.createElement('article');card.className='card';let title=document.createElement('h2');title.textContent=name;let p=document.createElement('p');p.textContent=item?.status==='current-week-source'?'✓ Current-week source detected':'Current-week menu not confirmed';let a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Open official menu ↗';card.append(title,p,a);if(item?.status==='current-week-source'&&item.excerpt?.length){let d=document.createElement('details'),s=document.createElement('summary'),t=document.createElement('p');s.textContent='Source excerpt (not sorted by day)';t.textContent=item.excerpt.join(' · ').slice(0,3500);d.append(s,t);card.append(d)}cards.append(card)}}start();</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Malmö Lunch Scout</title>
+  <style>
+    body{font:16px system-ui;background:#f4f8f6;color:#163e34;margin:0}
+    header{background:#145044;color:white;padding:34px 5%}
+    main{max-width:1050px;margin:auto;padding:20px}
+    h1{margin:0}.note{background:#fff3d8;border-radius:12px;padding:15px;margin:14px 0}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:15px}
+    .card{background:white;border:1px solid #dce8e2;border-radius:16px;padding:20px}
+    a{color:#12634e}small{color:#526e66}footer{margin:30px 0}
+  </style>
+</head>
+<body>
+  <header><h1>🍽️ Malmö Lunch Scout</h1><p>Your five lunch favourites in Dockan</p></header>
+  <main>
+    <div class="note" id="status" aria-live="polite">Checking menu update status…</div>
+    <p>Menus are checked automatically on weekdays. Always confirm holiday hours and dishes with the restaurant.</p>
+    <section class="grid" id="cards"></section>
+    <footer><small>Source snapshots are updated by GitHub Actions. Unavailable menus are not replaced with guesses.</small></footer>
+  </main>
+  <script>
+    const cards=document.querySelector('#cards'),status=document.querySelector('#status');
+    const categoryNames=['meat','fish','vegetarian'];
+    async function start(){
+      let registry, data;
+      try{
+        [registry,data]=await Promise.all([
+          fetch('./restaurants.json?t='+Date.now()).then(response=>{if(!response.ok)throw Error('HTTP');return response.json()}),
+          fetch('./menus.json?t='+Date.now()).then(response=>{if(!response.ok)throw Error('HTTP');return response.json()})
+        ]);
+      }catch(e){
+        registry=null;data=null;
+      }
+      const entries=new Map((data?.restaurants||[]).map(item=>[item.restaurant_id,item]));
+      status.textContent=data?.generated_at?'Last checked: '+data.generated_at.replace('T',' ')+' (Malmö time) · ISO week '+data.current_period.iso_week:'Automatic checks have not run yet. Open official menus below.';
+      for(const restaurant of (registry?.restaurants||[])){
+        if(!restaurant.enabled)continue;
+        const item=entries.get(restaurant.id),card=document.createElement('article');
+        card.className='card';
+        const title=document.createElement('h2');title.textContent=restaurant.name;
+        const p=document.createElement('p');
+        const verified=item?.current?.freshness?.verified && item.current.freshness.iso_year===data.current_period.iso_year && item.current.freshness.iso_week===data.current_period.iso_week;
+        const confirmed=verified && categoryNames.some(category=>Object.values(item.current.days||{}).some(day=>day.categories?.[category]?.state==='confirmed'));
+        p.textContent=confirmed?'✓ Current-week menu verified':'Current-week menu not confirmed';
+        const a=document.createElement('a');a.href=restaurant.official_url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Open official menu ↗';
+        card.append(title,p,a);cards.append(card);
+      }
+    }
+    start();
+  </script>
+</body>
+</html>

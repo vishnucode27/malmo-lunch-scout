@@ -2,6 +2,31 @@
 
 Five restaurant links and a conservative automatic menu snapshot, designed for sharing via GitHub Pages.
 
+## Stage 1 architecture
+
+- `restaurants.json` is the central restaurant registry. It owns IDs, names, official URLs, enabled state and parser selection.
+- `menus.json` contains only version 2 menu data and diagnostics. It does not define the restaurant list.
+- `registry.py` validates the registry and provides add, disable, re-enable and delete operations.
+- `menu_contract.py` validates the strict version 2 data contract.
+- `parsers/base.py` defines the common parser interface.
+- `parsers/miamarias.py` is the first restaurant-specific parser.
+
+The initial parser is deliberately conservative. A source must explicitly identify the current ISO week and year. Partial extraction produces `not_confirmed` states and never produces `absent`. The MiaMarias parser follows the source's weekday tabs through their `aria-controls`/`role="tabpanel"` links rather than relying on flattened text order.
+
+## Managing restaurants
+
+Edit `restaurants.json` and keep IDs stable:
+
+- **Add:** append a unique object with `id`, `name`, `official_url`, `enabled` and `parser`.
+- **Disable temporarily:** set `enabled` to `false`. The collector skips the restaurant without deleting its configuration.
+- **Re-enable:** set `enabled` back to `true`.
+- **Delete:** remove the complete registry object. This is appropriate only when the restaurant should no longer be part of the application.
+- **Record a planned closure:** add a `closure_periods` entry with `start_on`, `end_on` and `reason`. Closure metadata is advisory: scheduled collection continues, and the collector never assumes reopening merely because `end_on` has passed. A fresh source must show that normal service has resumed.
+
+Use the functions in `registry.py` for scripted management: `add_restaurant`, `set_enabled` and `remove_restaurant`. Run the tests after every registry change.
+
+Only parsers registered in `update_menus.py` can collect menus. Unimplemented parsers are emitted as unavailable and never produce current dishes.
+
 ## Publish
 1. Create a **public** GitHub repository named `malmo-lunch-scout`.
 2. Upload **all files and folders** from this package, preserving `.github/workflows/update.yml`.
@@ -11,7 +36,8 @@ Five restaurant links and a conservative automatic menu snapshot, designed for s
 
 ## Automation and limitations
 - GitHub Actions checks at 06:17 and 07:17 UTC on weekdays, covering approximately 08:17 local time in summer and winter respectively (both runs are harmless). Runs may be delayed or skipped.
-- The collector marks a menu current **only if the HTML page explicitly mentions the current ISO week**. Otherwise it reports unavailable. This prevents older menus from being mistaken for current ones.
-- The current collector provides **source excerpts**, not guaranteed parsed dishes by weekday. PDF-only menus, dynamic sites and layout changes require a dedicated parser. Verify each restaurant before relying on automatic coverage.
+- The collector marks a menu current only when the parser verifies both the current ISO week and ISO year. Otherwise it emits non-displayable states. This prevents older menus from being mistaken for current ones.
+- The collector now produces structured version 2 menu records with source hashes, parser versions, evidence, weekday states and diagnostics. Only MiaMarias has an implemented restaurant-specific parser; PDF-only menus, dynamic sites and layout changes still require dedicated parsers.
 - All content and site are public on GitHub Pages. No account details or private data should be added.
-- To run locally: `python update_menus.py`. The hosted page reads `menus.json`; opening the HTML directly may not load that JSON due to browser file security rules.
+- To run tests: `python -m unittest discover -s tests -v`.
+- To run the collector locally: `python update_menus.py`. The hosted page reads `menus.json`; opening the HTML directly may not load that JSON due to browser file security rules.

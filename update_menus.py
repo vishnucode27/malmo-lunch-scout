@@ -1,61 +1,159 @@
-"""Conservative menu collector: publish excerpts only when source explicitly matches current ISO week."""
-import json, re, datetime, urllib.request, html
+"""Registry-driven version 2 menu collector."""
+
+from __future__ import annotations
+
+import datetime as dt
+import json
+import urllib.error
+import urllib.request
 from pathlib import Path
 from zoneinfo import ZoneInfo
-from html.parser import HTMLParser
 
-ROOT=Path(__file__).resolve().parent
-SOURCES={
- 'Ubåtshallen':'https://www.ubatshallen.se/',
- 'P2':'https://restaurangp2.se/',
- 'MiaMarias':'https://miamarias.nu/lunch/',
- 'Lokal 17':'https://lokal17.se/',
- 'Varv':'https://www.varvmalmo.com/menus',
-}
-class Text(HTMLParser):
- def __init__(self): super().__init__(); self.items=[]; self.skip=0
- def handle_starttag(self,tag,attrs):
-  if tag in ('script','style','nav','footer'): self.skip+=1
-  if tag in ('p','div','h1','h2','h3','li','br','tr'): self.items.append('\n')
- def handle_endtag(self,tag):
-  if tag in ('script','style','nav','footer'): self.skip=max(0,self.skip-1)
-  if tag in ('p','div','h1','h2','h3','li','tr'): self.items.append('\n')
- def handle_data(self,data):
-  if not self.skip: self.items.append(data)
+from menu_contract import CATEGORIES, WEEKDAYS, validate_document
+from parsers import MiaMariasParser, ParserContext, SourceDocument
+from registry import active_restaurants, load_registry
 
-def fetch(url):
- req=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0 (compatible; LunchScout/1.0)'})
- with urllib.request.urlopen(req,timeout=18) as res:
-  if 'text/html' not in res.headers.get('Content-Type','text/html'): raise ValueError('Not HTML')
-  return res.read(700000).decode('utf-8','replace')
 
-def extract(page):
- parser=Text(); parser.feed(page)
- lines=[re.sub(r'\s+',' ',html.unescape(x)).strip() for x in ''.join(parser.items).splitlines()]
- return [x for x in lines if len(x)>3]
+ROOT = Path(__file__).resolve().parent
+PARSERS = {"miamarias_html": MiaMariasParser()}
 
-def current_week(lines,week):
- text=' '.join(lines[:350])
- return bool(re.search(r'(?i)\b(?:vecka|week|v\.)\s*0?'+str(week)+r'\b',text))
 
-def main():
- now=datetime.datetime.now(ZoneInfo('Europe/Stockholm')); week=now.isocalendar().week
- oldpath=ROOT/'menus.json'
- old=json.loads(oldpath.read_text()) if oldpath.exists() else {}
- result={'checked_at':now.isoformat(timespec='minutes'),'week':week,'restaurants':[]}
- for name,url in SOURCES.items():
-  item={'name':name,'url':url,'status':'unavailable','week':None,'checked_at':now.isoformat(timespec='minutes'),'excerpt':[]}
-  try:
-   lines=extract(fetch(url))
-   if current_week(lines,week):
-    # A clearly labelled current-week page, but no claim that the excerpt is a structured daily menu.
-    starts=[i for i,s in enumerate(lines) if re.search(r'(?i)\b(?:vecka|week|v\.)\s*0?'+str(week)+r'\b',s)]
-    start=starts[0] if starts else 0
-    selected=[s[:250] for s in lines[start:start+85] if len(s)>9 and not re.search(r'(?i)cookie|integritet|privacy|copyright|bokningsförfrågan',s)]
-    item.update(status='current-week-source',week=week,excerpt=selected[:28])
-   else: item['status']='week-not-confirmed'
-  except Exception as exc: item['status']='fetch-failed'; print(name,repr(exc))
-  result['restaurants'].append(item)
- oldpath.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
- print('Updated',now,'current-week sources:',sum(x['status']=='current-week-source' for x in result['restaurants']))
-if __name__=='__main__': main()
+def fetch(url: str, now: dt.datetime) -> SourceDocument:
+    request = urllib.request.Request(
+        url,
+        headers={"User-Agent": "Mozilla/5.0 (compatible; LunchScout/2.0)"},
+    )
+    with urllib.request.urlopen(request, timeout=18) as response:
+        max_bytes = 700000
+        raw = response.read(max_bytes + 1)
+        download_complete = len(raw) <= max_bytes
+        raw = raw[:max_bytes]
+        return SourceDocument(
+            url=url,
+            raw_bytes=raw,
+            retrieved_at=now.isoformat(timespec="minutes"),
+            content_type=response.headers.get("Content-Type", "application/octet-stream").split(";", 1)[0].strip(),
+            http_status=getattr(response, "status", 200),
+            download_complete=download_complete,
+        )
+
+
+def unavailable_record(restaurant: dict, now: dt.datetime, reason: str) -> dict:
+    return {
+        "restaurant_id": restaurant["id"],
+        "source": {
+            "url": restaurant["official_url"],
+            "retrieved_at": now.isoformat(timespec="minutes"),
+            "status": "unavailable",
+            "error": reason,
+            "content_type": None,
+            "content_sha256": None,
+            "parser_version": restaurant["parser"],
+            "coverage": "unknown",
+            "evidence": [],
+        },
+        "current": {
+            "freshness": {"verified": False},
+            "days": {
+                day: {
+                    "status": "unknown",
+                    "categories": {category: {"state": "unavailable"} for category in CATEGORIES},
+                }
+                for day in WEEKDAYS
+            },
+        },
+        "diagnostics": {"last_known_good": None},
+    }
+
+
+def current_period(now: dt.datetime) -> dict[str, object]:
+    iso = now.date().isocalendar()
+    starts_on = now.date() - dt.timedelta(days=now.weekday())
+    return {
+        "iso_year": iso.year,
+        "iso_week": iso.week,
+        "starts_on": starts_on.isoformat(),
+        "ends_on": (starts_on + dt.timedelta(days=6)).isoformat(),
+    }
+
+
+def previous_verified_data(previous: dict | None, period: dict[str, object]) -> dict | None:
+    """Return only the latest prior verified period for diagnostics."""
+    if not previous:
+        return None
+    current = previous.get("current", {})
+    freshness = current.get("freshness", {}) if isinstance(current, dict) else {}
+    if freshness.get("verified") is True:
+        validity = {
+            "iso_year": freshness.get("iso_year"),
+            "iso_week": freshness.get("iso_week"),
+        }
+        if (validity["iso_year"], validity["iso_week"]) != (period["iso_year"], period["iso_week"]):
+            return {"validity": validity, "source": previous.get("source"), "current": current}
+    diagnostics = previous.get("diagnostics", {})
+    return diagnostics.get("last_known_good") if isinstance(diagnostics, dict) else None
+
+
+def apply_configured_closures(record: dict, restaurant: dict, period: dict[str, object]) -> dict:
+    """Apply configured closures for this week without treating end dates as reopening evidence."""
+    week_start = dt.date.fromisoformat(str(period["starts_on"]))
+    for closure in restaurant.get("closure_periods", []):
+        start_on = dt.date.fromisoformat(closure["start_on"])
+        end_on = dt.date.fromisoformat(closure["end_on"])
+        for offset, day in enumerate(WEEKDAYS):
+            day_date = week_start + dt.timedelta(days=offset)
+            if start_on <= day_date <= end_on:
+                record["current"]["days"][day] = {
+                    "status": "closed",
+                    "reason": f"configured_closure:{closure['reason']}",
+                }
+    return record
+
+
+def main() -> None:
+    now = dt.datetime.now(ZoneInfo("Europe/Stockholm"))
+    period = current_period(now)
+    registry = load_registry(ROOT / "restaurants.json")
+    old_document = {}
+    old_path = ROOT / "menus.json"
+    if old_path.exists():
+        try:
+            candidate = json.loads(old_path.read_text(encoding="utf-8"))
+            if candidate.get("schema_version") == 2:
+                old_document = candidate
+        except (json.JSONDecodeError, AttributeError):
+            old_document = {}
+    old_by_id = {item.get("restaurant_id"): item for item in old_document.get("restaurants", [])}
+    result = {
+        "schema_version": 2,
+        "generated_at": now.isoformat(timespec="minutes"),
+        "timezone": "Europe/Stockholm",
+        "current_period": period,
+        "category_order": list(CATEGORIES),
+        "restaurants": [],
+    }
+
+    for restaurant in active_restaurants(registry):
+        parser = PARSERS.get(restaurant["parser"])
+        if parser is None:
+            parsed = unavailable_record(restaurant, now, "parser_not_implemented")
+            parsed["diagnostics"]["last_known_good"] = previous_verified_data(old_by_id.get(restaurant["id"]), period)
+            parsed = apply_configured_closures(parsed, restaurant, period)
+            result["restaurants"].append(parsed)
+            continue
+        try:
+            source = fetch(restaurant["official_url"], now)
+            parsed = parser.parse(source, ParserContext(period, restaurant["id"], restaurant["official_url"]))
+        except (urllib.error.URLError, TimeoutError, ValueError) as exc:
+            parsed = unavailable_record(restaurant, now, type(exc).__name__)
+        parsed = apply_configured_closures(parsed, restaurant, period)
+        parsed["diagnostics"]["last_known_good"] = previous_verified_data(old_by_id.get(restaurant["id"]), period)
+        result["restaurants"].append(parsed)
+
+    validate_document(result)
+    (ROOT / "menus.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Updated {now.isoformat(timespec='minutes')}; restaurants: {len(result['restaurants'])}")
+
+
+if __name__ == "__main__":
+    main()

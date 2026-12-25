@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "restaurants": [
+    {
+      "id": "ubatshallen",
+      "name": "Ubåtshallen",
+      "official_url": "https://www.ubatshallen.se/",
+      "enabled": true,
+      "parser": "unimplemented",
+      "closure_periods": [],
+      "notes": "Enable menu parsing after the weekly-menu target is resolved."
+    },
+    {
+      "id": "p2",
+      "name": "P2",
+      "official_url": "https://restaurangp2.se/",
+      "enabled": true,
+      "parser": "unimplemented",
+      "closure_periods": [],
+      "notes": "Requires conservative interpretation of GREEN, LOCAL and WORLD WIDE."
+    },
+    {
+      "id": "miamarias",
+      "name": "MiaMarias",
+      "official_url": "https://miamarias.nu/lunch/",
+      "enabled": true,
+      "parser": "miamarias_html",
+      "closure_periods": [],
+      "notes": "First implemented restaurant-specific parser."
+    },
+    {
+      "id": "lokal-17",
+      "name": "Lokal 17",
+      "official_url": "https://lokal17.se/",
+      "enabled": true,
+      "parser": "unimplemented",
+      "closure_periods": [],
+      "notes": "Wait for the current lunch PDF source to be resolved."
+    },
+    {
+      "id": "varv",
+      "name": "Varv",
+      "official_url": "https://www.varvmalmo.com/menus",
+      "enabled": true,
+      "parser": "unimplemented",
+      "closure_periods": [],
+      "notes": "Requires conservative dish classification."
+    }
+  ]
+}
