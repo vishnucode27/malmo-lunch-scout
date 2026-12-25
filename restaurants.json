@@ -4,11 +4,11 @@
     {
       "id": "ubatshallen",
       "name": "Ubåtshallen",
-      "official_url": "https://www.ubatshallen.se/",
+      "official_url": "https://www.ubatshallen.se/modern-svensk-husmanskost/",
       "enabled": true,
-      "parser": "unimplemented",
+      "parser": "ubatshallen_html",
       "closure_periods": [],
-      "notes": "Enable menu parsing after the weekly-menu target is resolved."
+      "notes": "HTML menu parser implemented; homepage currently reports Christmas closure from 21 December to 4 January, awaiting fresh post-holiday verification."
     },
     {
       "id": "p2",

@@ -10,12 +10,12 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from menu_contract import CATEGORIES, WEEKDAYS, validate_document
-from parsers import MiaMariasParser, P2Parser, ParserContext, SourceDocument, VarvParser
+from parsers import MiaMariasParser, P2Parser, ParserContext, SourceDocument, UbåtshallenParser, VarvParser
 from registry import active_restaurants, load_registry
 
 
 ROOT = Path(__file__).resolve().parent
-PARSERS = {"miamarias_html": MiaMariasParser(), "p2_html": P2Parser(), "varv_html": VarvParser()}
+PARSERS = {"miamarias_html": MiaMariasParser(), "p2_html": P2Parser(), "varv_html": VarvParser(), "ubatshallen_html": UbåtshallenParser()}
 
 
 def fetch(url: str, now: dt.datetime) -> SourceDocument:
