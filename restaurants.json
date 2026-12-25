@@ -15,7 +15,7 @@
       "name": "P2",
       "official_url": "https://restaurangp2.se/",
       "enabled": true,
-      "parser": "unimplemented",
+      "parser": "p2_html",
       "closure_periods": [],
       "notes": "Requires conservative interpretation of GREEN, LOCAL and WORLD WIDE."
     },

@@ -9,9 +9,9 @@ Five restaurant links and a conservative automatic menu snapshot, designed for s
 - `registry.py` validates the registry and provides add, disable, re-enable and delete operations.
 - `menu_contract.py` validates the strict version 2 data contract.
 - `parsers/base.py` defines the common parser interface.
-- `parsers/miamarias.py` is the first restaurant-specific parser.
+- `parsers/miamarias.py` and `parsers/p2.py` are restaurant-specific parsers. The P2 adapter parses its weekday `GREEN`, `LOCAL` and `WORLD WIDE` slots, classifies only from dish text, and keeps ambiguous text as `not_confirmed`.
 
-The initial parser is deliberately conservative. A source must explicitly identify the current ISO week and year. Partial extraction produces `not_confirmed` states and never produces `absent`. The MiaMarias parser follows the source's weekday tabs through their `aria-controls`/`role="tabpanel"` links rather than relying on flattened text order.
+The parsers are deliberately conservative. A source must explicitly identify the current ISO week and year. Partial extraction produces `not_confirmed` states and never produces `absent`. The MiaMarias parser follows the source's weekday tabs through their `aria-controls`/`role="tabpanel"` links rather than relying on flattened text order. The P2 source currently publishes a week number without a year, so a live P2 snapshot is not considered current until the source provides verifiable year information.
 
 ## Managing restaurants
 
