@@ -42,9 +42,9 @@
       "name": "Varv",
       "official_url": "https://www.varvmalmo.com/menus",
       "enabled": true,
-      "parser": "unimplemented",
+      "parser": "varv_html",
       "closure_periods": [],
-      "notes": "Requires conservative dish classification."
+      "notes": "Structural parser implemented; awaiting live verification after normal restaurant service resumes."
     }
   ]
 }
