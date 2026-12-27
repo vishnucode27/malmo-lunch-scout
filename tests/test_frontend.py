@@ -54,6 +54,32 @@ class FrontendContractTests(unittest.TestCase):
         self.assertIn("matchMedia('(prefers-color-scheme: dark)')", self.source)
         self.assertIn("day===0||day===6?'mon'", self.source)
 
+    def test_controls_are_below_header_and_freshness_is_below_cards(self) -> None:
+        self.assertIn('<section class="settings-row" id="settings-row"', self.source)
+        self.assertIn('<p class="checked checked-bottom" id="checked-time"', self.source)
+        self.assertLess(self.source.index('</header>'), self.source.index('id="settings-row"'))
+        self.assertLess(self.source.index('id="cards"'), self.source.index('id="checked-time"'))
+        self.assertIn("checked:'Senast kontrollerad'", self.source)
+        self.assertIn("checked:'Last checked'", self.source)
+
+    def test_freshness_label_reuses_one_timestamp_and_updates_with_language(self) -> None:
+        self.assertIn("let language=", self.source)
+        self.assertIn("generatedAt=''", self.source)
+        self.assertIn("function renderCheckedTime()", self.source)
+        self.assertIn("renderCheckedTime();renderWeekdays();renderCards()", self.source)
+        self.assertIn("generatedAt=menuData.generated_at||''", self.source)
+
+    def test_weekday_indicator_uses_scroll_geometry_and_layout_events(self) -> None:
+        self.assertIn("remaining=nav.scrollWidth-nav.clientWidth-nav.scrollLeft", self.source)
+        self.assertIn("remaining>1", self.source)
+        self.assertIn("wrapper.classList.toggle('has-more'", self.source)
+        self.assertIn('id="weekday-scroll-indicator"', self.source)
+        self.assertNotIn('.weekday-nav:after', self.source)
+        self.assertIn("addEventListener('scroll',updateScrollIndicator", self.source)
+        self.assertIn("window.addEventListener('resize',updateScrollIndicator)", self.source)
+        self.assertIn("window.addEventListener('orientationchange',updateScrollIndicator)", self.source)
+        self.assertIn("new ResizeObserver(updateScrollIndicator)", self.source)
+
     def test_header_uses_local_photograph(self) -> None:
         self.assertIn("assets/beijers-bro.jpg", self.source)
         self.assertTrue((FRONTEND.parent / "assets" / "beijers-bro.jpg").is_file())
