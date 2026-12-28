@@ -1,13 +1,936 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-25T08:18+01:00",
+  "generated_at": "2026-12-28T08:40+01:00",
   "timezone": "Europe/Stockholm",
   "current_period": {
     "iso_year": 2026,
-    "iso_week": 52,
-    "starts_on": "2026-12-21",
-    "ends_on": "2026-12-27"
+    "iso_week": 53,
+    "starts_on": "2026-12-28",
+    "ends_on": "2027-01-03"
   },
-  "category_order": ["meat", "fish", "vegetarian"],
-  "restaurants": []
+  "category_order": [
+    "meat",
+    "fish",
+    "vegetarian"
+  ],
+  "restaurants": [
+    {
+      "restaurant_id": "ubatshallen",
+      "source": {
+        "url": "https://www.ubatshallen.se/modern-svensk-husmanskost/",
+        "retrieved_at": "2026-12-28T08:40+01:00",
+        "status": "success",
+        "content_type": "text/html",
+        "content_sha256": "bf03ff730155c619b4ac43836e02a876e696abaabcaaa1e991a1c15bc04ad0af",
+        "parser_version": "ubatshallen-html-v1",
+        "coverage": "complete",
+        "evidence": [
+          {
+            "id": "week-label",
+            "type": "current_period_label",
+            "quote": "Vecka 51",
+            "location": "html"
+          },
+          {
+            "id": "mon-vegetarian-1",
+            "type": "menu_text",
+            "quote": "Gnocchi i krämig tomatsås med rostad paprika och zucchini",
+            "location": "html"
+          },
+          {
+            "id": "mon-meat-1",
+            "type": "menu_text",
+            "quote": "Ugnsbakad karré med julkryddor, honungsrostad potatis och rotsaker, äppelgräddsås och apelsinsyrad rödkål",
+            "location": "html"
+          },
+          {
+            "id": "mon-international-1",
+            "type": "menu_text",
+            "quote": "Cevapcici med kajmak, lök, gröna blad, rostad potatis, ajvar och bröd",
+            "location": "html"
+          },
+          {
+            "id": "mon-fish-classified",
+            "type": "complete_day_classification",
+            "quote": "All Ubåtshallen menu categories for mon were classified; no fish item was found.",
+            "location": "html"
+          },
+          {
+            "id": "tue-vegetarian-1",
+            "type": "menu_text",
+            "quote": "Indisk dahl med basmatiris och vitlöksbröd",
+            "location": "html"
+          },
+          {
+            "id": "tue-meat-1",
+            "type": "menu_text",
+            "quote": "Flygande Jakob – kycklingfilé, krämig tomatsås, bacon, ris, banan och jordnötter",
+            "location": "html"
+          },
+          {
+            "id": "tue-international-1",
+            "type": "menu_text",
+            "quote": "Fish´n Chips ; tempurafriterad koljafilé med pommes, mushy peas, husets tartarsås och citron.",
+            "location": "html"
+          },
+          {
+            "id": "wed-vegetarian-1",
+            "type": "menu_text",
+            "quote": "Rostad spetskål med quinoa, rostade morötter, bakad rödlök, limeyoghurt och krispig grönkål",
+            "location": "html"
+          },
+          {
+            "id": "wed-meat-1",
+            "type": "menu_text",
+            "quote": "Wallenbergare med potatismos, gröna ärtor, rårörda lingon och brynt smör",
+            "location": "html"
+          },
+          {
+            "id": "wed-international-1",
+            "type": "menu_text",
+            "quote": "Sotad kycklingfilé med rostad potatis och morot, majssalsa och limeyoghurt",
+            "location": "html"
+          },
+          {
+            "id": "wed-fish-classified",
+            "type": "complete_day_classification",
+            "quote": "All Ubåtshallen menu categories for wed were classified; no fish item was found.",
+            "location": "html"
+          },
+          {
+            "id": "thu-vegetarian-1",
+            "type": "menu_text",
+            "quote": "Fylld, ostgratinerad aubergine med couscous och tomatsås",
+            "location": "html"
+          },
+          {
+            "id": "thu-meat-1",
+            "type": "menu_text",
+            "quote": "Pannbiff av ox med karamelliserad lök, potatis, gräddsås och inlagd gurka",
+            "location": "html"
+          },
+          {
+            "id": "thu-international-1",
+            "type": "menu_text",
+            "quote": "Marockansk högrevsgryta med basmatiris, rostad mandel och russin",
+            "location": "html"
+          },
+          {
+            "id": "thu-fish-classified",
+            "type": "complete_day_classification",
+            "quote": "All Ubåtshallen menu categories for thu were classified; no fish item was found.",
+            "location": "html"
+          },
+          {
+            "id": "fri-vegetarian-1",
+            "type": "menu_text",
+            "quote": "Majsfritters med med stekta rotfrukter och örtcréme",
+            "location": "html"
+          },
+          {
+            "id": "fri-meat-1",
+            "type": "menu_text",
+            "quote": "Kåldolmar med potatis, gräddsås och rårörda lingon",
+            "location": "html"
+          },
+          {
+            "id": "fri-international-1",
+            "type": "menu_text",
+            "quote": "Ubåtshallens pyttipanna med senapskräm, inlagda rödbetor och stekt ägg",
+            "location": "html"
+          }
+        ]
+      },
+      "current": {
+        "freshness": {
+          "verified": false,
+          "failure_reason": "missing_iso_period"
+        },
+        "days": {
+          "mon": {
+            "status": "open",
+            "categories": {
+              "meat": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              },
+              "fish": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              },
+              "vegetarian": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              }
+            }
+          },
+          "tue": {
+            "status": "open",
+            "categories": {
+              "meat": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              },
+              "fish": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              },
+              "vegetarian": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              }
+            }
+          },
+          "wed": {
+            "status": "open",
+            "categories": {
+              "meat": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              },
+              "fish": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              },
+              "vegetarian": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              }
+            }
+          },
+          "thu": {
+            "status": "open",
+            "categories": {
+              "meat": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              },
+              "fish": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              },
+              "vegetarian": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              }
+            }
+          },
+          "fri": {
+            "status": "open",
+            "categories": {
+              "meat": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "One or more Ubåtshallen dishes could not be classified conservatively.",
+                "unclassified_items": [
+                  {
+                    "text_sv": "Ubåtshallens pyttipanna med senapskräm, inlagda rödbetor och stekt ägg",
+                    "evidence_refs": [
+                      "fri-international-1"
+                    ]
+                  }
+                ]
+              },
+              "fish": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "One or more Ubåtshallen dishes could not be classified conservatively.",
+                "unclassified_items": [
+                  {
+                    "text_sv": "Ubåtshallens pyttipanna med senapskräm, inlagda rödbetor och stekt ägg",
+                    "evidence_refs": [
+                      "fri-international-1"
+                    ]
+                  }
+                ]
+              },
+              "vegetarian": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "One or more Ubåtshallen dishes could not be classified conservatively.",
+                "unclassified_items": [
+                  {
+                    "text_sv": "Ubåtshallens pyttipanna med senapskräm, inlagda rödbetor och stekt ägg",
+                    "evidence_refs": [
+                      "fri-international-1"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "diagnostics": {
+        "last_known_good": null
+      }
+    },
+    {
+      "restaurant_id": "p2",
+      "source": {
+        "url": "https://restaurangp2.se/",
+        "retrieved_at": "2026-12-28T08:40+01:00",
+        "status": "success",
+        "content_type": "text/html",
+        "content_sha256": "f4f921b945d8c6bb87f2ef5ab33e6569063b5cb5686c5cd93c258f2b9b5929ee",
+        "parser_version": "p2-html-v1",
+        "coverage": "partial",
+        "evidence": [
+          {
+            "id": "mon-classified",
+            "type": "complete_day_classification",
+            "quote": "All P2 lunch slots for mon were classified; no meat item was found.",
+            "location": "lunchmeny_container"
+          },
+          {
+            "id": "mon-classified",
+            "type": "complete_day_classification",
+            "quote": "All P2 lunch slots for mon were classified; no fish item was found.",
+            "location": "lunchmeny_container"
+          },
+          {
+            "id": "mon-classified",
+            "type": "complete_day_classification",
+            "quote": "All P2 lunch slots for mon were classified; no vegetarian item was found.",
+            "location": "lunchmeny_container"
+          },
+          {
+            "id": "tue-classified",
+            "type": "complete_day_classification",
+            "quote": "All P2 lunch slots for tue were classified; no meat item was found.",
+            "location": "lunchmeny_container"
+          },
+          {
+            "id": "tue-classified",
+            "type": "complete_day_classification",
+            "quote": "All P2 lunch slots for tue were classified; no fish item was found.",
+            "location": "lunchmeny_container"
+          },
+          {
+            "id": "tue-classified",
+            "type": "complete_day_classification",
+            "quote": "All P2 lunch slots for tue were classified; no vegetarian item was found.",
+            "location": "lunchmeny_container"
+          },
+          {
+            "id": "wed-classified",
+            "type": "complete_day_classification",
+            "quote": "All P2 lunch slots for wed were classified; no meat item was found.",
+            "location": "lunchmeny_container"
+          },
+          {
+            "id": "wed-classified",
+            "type": "complete_day_classification",
+            "quote": "All P2 lunch slots for wed were classified; no fish item was found.",
+            "location": "lunchmeny_container"
+          },
+          {
+            "id": "wed-classified",
+            "type": "complete_day_classification",
+            "quote": "All P2 lunch slots for wed were classified; no vegetarian item was found.",
+            "location": "lunchmeny_container"
+          },
+          {
+            "id": "thu-classified",
+            "type": "complete_day_classification",
+            "quote": "All P2 lunch slots for thu were classified; no meat item was found.",
+            "location": "lunchmeny_container"
+          },
+          {
+            "id": "thu-classified",
+            "type": "complete_day_classification",
+            "quote": "All P2 lunch slots for thu were classified; no fish item was found.",
+            "location": "lunchmeny_container"
+          },
+          {
+            "id": "thu-classified",
+            "type": "complete_day_classification",
+            "quote": "All P2 lunch slots for thu were classified; no vegetarian item was found.",
+            "location": "lunchmeny_container"
+          },
+          {
+            "id": "fri-classified",
+            "type": "complete_day_classification",
+            "quote": "All P2 lunch slots for fri were classified; no meat item was found.",
+            "location": "lunchmeny_container"
+          },
+          {
+            "id": "fri-classified",
+            "type": "complete_day_classification",
+            "quote": "All P2 lunch slots for fri were classified; no fish item was found.",
+            "location": "lunchmeny_container"
+          },
+          {
+            "id": "fri-classified",
+            "type": "complete_day_classification",
+            "quote": "All P2 lunch slots for fri were classified; no vegetarian item was found.",
+            "location": "lunchmeny_container"
+          }
+        ]
+      },
+      "current": {
+        "freshness": {
+          "verified": false,
+          "failure_reason": "incomplete_source"
+        },
+        "days": {
+          "mon": {
+            "status": "open",
+            "categories": {
+              "meat": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              },
+              "fish": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              },
+              "vegetarian": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              }
+            }
+          },
+          "tue": {
+            "status": "open",
+            "categories": {
+              "meat": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              },
+              "fish": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              },
+              "vegetarian": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              }
+            }
+          },
+          "wed": {
+            "status": "open",
+            "categories": {
+              "meat": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              },
+              "fish": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              },
+              "vegetarian": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              }
+            }
+          },
+          "thu": {
+            "status": "open",
+            "categories": {
+              "meat": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              },
+              "fish": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              },
+              "vegetarian": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              }
+            }
+          },
+          "fri": {
+            "status": "open",
+            "categories": {
+              "meat": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              },
+              "fish": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              },
+              "vegetarian": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              }
+            }
+          }
+        }
+      },
+      "diagnostics": {
+        "last_known_good": null
+      }
+    },
+    {
+      "restaurant_id": "miamarias",
+      "source": {
+        "url": "https://miamarias.nu/lunch/",
+        "retrieved_at": "2026-12-28T08:40+01:00",
+        "status": "success",
+        "content_type": "text/html",
+        "content_sha256": "be1eee07201000f0d6be0ae6f46c599a4eeaa6b975d65fc128f225020ad518f4",
+        "parser_version": "miamarias-html-v2",
+        "coverage": "partial",
+        "evidence": []
+      },
+      "current": {
+        "freshness": {
+          "verified": false,
+          "failure_reason": "incomplete_source"
+        },
+        "days": {
+          "mon": {
+            "status": "unknown",
+            "categories": {
+              "meat": {
+                "state": "not_confirmed",
+                "coverage": "unknown",
+                "reason": "Weekday panel was not found."
+              },
+              "fish": {
+                "state": "not_confirmed",
+                "coverage": "unknown",
+                "reason": "Weekday panel was not found."
+              },
+              "vegetarian": {
+                "state": "not_confirmed",
+                "coverage": "unknown",
+                "reason": "Weekday panel was not found."
+              }
+            }
+          },
+          "tue": {
+            "status": "unknown",
+            "categories": {
+              "meat": {
+                "state": "not_confirmed",
+                "coverage": "unknown",
+                "reason": "Weekday panel was not found."
+              },
+              "fish": {
+                "state": "not_confirmed",
+                "coverage": "unknown",
+                "reason": "Weekday panel was not found."
+              },
+              "vegetarian": {
+                "state": "not_confirmed",
+                "coverage": "unknown",
+                "reason": "Weekday panel was not found."
+              }
+            }
+          },
+          "wed": {
+            "status": "unknown",
+            "categories": {
+              "meat": {
+                "state": "not_confirmed",
+                "coverage": "unknown",
+                "reason": "Weekday panel was not found."
+              },
+              "fish": {
+                "state": "not_confirmed",
+                "coverage": "unknown",
+                "reason": "Weekday panel was not found."
+              },
+              "vegetarian": {
+                "state": "not_confirmed",
+                "coverage": "unknown",
+                "reason": "Weekday panel was not found."
+              }
+            }
+          },
+          "thu": {
+            "status": "unknown",
+            "categories": {
+              "meat": {
+                "state": "not_confirmed",
+                "coverage": "unknown",
+                "reason": "Weekday panel was not found."
+              },
+              "fish": {
+                "state": "not_confirmed",
+                "coverage": "unknown",
+                "reason": "Weekday panel was not found."
+              },
+              "vegetarian": {
+                "state": "not_confirmed",
+                "coverage": "unknown",
+                "reason": "Weekday panel was not found."
+              }
+            }
+          },
+          "fri": {
+            "status": "unknown",
+            "categories": {
+              "meat": {
+                "state": "not_confirmed",
+                "coverage": "unknown",
+                "reason": "Weekday panel was not found."
+              },
+              "fish": {
+                "state": "not_confirmed",
+                "coverage": "unknown",
+                "reason": "Weekday panel was not found."
+              },
+              "vegetarian": {
+                "state": "not_confirmed",
+                "coverage": "unknown",
+                "reason": "Weekday panel was not found."
+              }
+            }
+          }
+        }
+      },
+      "diagnostics": {
+        "last_known_good": null
+      }
+    },
+    {
+      "restaurant_id": "lokal-17",
+      "source": {
+        "url": "https://lokal17.se/",
+        "retrieved_at": "2026-12-28T08:40+01:00",
+        "status": "unavailable",
+        "error": "parser_not_implemented",
+        "content_type": null,
+        "content_sha256": null,
+        "parser_version": "unimplemented",
+        "coverage": "unknown",
+        "evidence": []
+      },
+      "current": {
+        "freshness": {
+          "verified": false,
+          "failure_reason": "source_unavailable"
+        },
+        "days": {
+          "mon": {
+            "status": "unknown",
+            "categories": {
+              "meat": {
+                "state": "unavailable"
+              },
+              "fish": {
+                "state": "unavailable"
+              },
+              "vegetarian": {
+                "state": "unavailable"
+              }
+            }
+          },
+          "tue": {
+            "status": "unknown",
+            "categories": {
+              "meat": {
+                "state": "unavailable"
+              },
+              "fish": {
+                "state": "unavailable"
+              },
+              "vegetarian": {
+                "state": "unavailable"
+              }
+            }
+          },
+          "wed": {
+            "status": "unknown",
+            "categories": {
+              "meat": {
+                "state": "unavailable"
+              },
+              "fish": {
+                "state": "unavailable"
+              },
+              "vegetarian": {
+                "state": "unavailable"
+              }
+            }
+          },
+          "thu": {
+            "status": "unknown",
+            "categories": {
+              "meat": {
+                "state": "unavailable"
+              },
+              "fish": {
+                "state": "unavailable"
+              },
+              "vegetarian": {
+                "state": "unavailable"
+              }
+            }
+          },
+          "fri": {
+            "status": "unknown",
+            "categories": {
+              "meat": {
+                "state": "unavailable"
+              },
+              "fish": {
+                "state": "unavailable"
+              },
+              "vegetarian": {
+                "state": "unavailable"
+              }
+            }
+          }
+        }
+      },
+      "diagnostics": {
+        "last_known_good": null
+      }
+    },
+    {
+      "restaurant_id": "varv",
+      "source": {
+        "url": "https://www.varvmalmo.com/menus",
+        "retrieved_at": "2026-12-28T08:40+01:00",
+        "status": "success",
+        "content_type": "text/html",
+        "content_sha256": "f3d71977b6b99b4c6774e6bbfcd0cfd35be3e111130f7e562eb854265db4fb1a",
+        "parser_version": "varv-html-v1",
+        "coverage": "complete",
+        "evidence": [
+          {
+            "id": "week-label",
+            "type": "current_period_label",
+            "quote": "Varv’s Lunch Week 51",
+            "location": "#varv-lunch"
+          },
+          {
+            "id": "mon-dish-1",
+            "type": "menu_text",
+            "quote": "Beef tartare, Dijon mayonnaise, celery, pine nuts, fries",
+            "location": "#varv-lunch"
+          },
+          {
+            "id": "mon-dish-2",
+            "type": "menu_text",
+            "quote": "Gnocchi, tomato sauce, stracciatella, basil, olives",
+            "location": "#varv-lunch"
+          },
+          {
+            "id": "mon-classified",
+            "type": "complete_day_classification",
+            "quote": "All Varv lunch dishes for mon were classified; no fish item was found.",
+            "location": "#varv-lunch"
+          },
+          {
+            "id": "tue-dish-1",
+            "type": "menu_text",
+            "quote": "Meatballs, potatoes, cucumber, lingonberry, pepper sauce",
+            "location": "#varv-lunch"
+          },
+          {
+            "id": "tue-dish-2",
+            "type": "menu_text",
+            "quote": "Farrotto, trumpet mushroom, chives, parmesan, rocket",
+            "location": "#varv-lunch"
+          },
+          {
+            "id": "tue-classified",
+            "type": "complete_day_classification",
+            "quote": "All Varv lunch dishes for tue were classified; no fish item was found.",
+            "location": "#varv-lunch"
+          },
+          {
+            "id": "wed-dish-1",
+            "type": "menu_text",
+            "quote": "Pollock, savoy cabbage, potato, butter sauce, dill, chives",
+            "location": "#varv-lunch"
+          },
+          {
+            "id": "wed-dish-2",
+            "type": "menu_text",
+            "quote": "Hummus, pointed cabbage, harissa butter, almond, mint",
+            "location": "#varv-lunch"
+          },
+          {
+            "id": "wed-classified",
+            "type": "complete_day_classification",
+            "quote": "All Varv lunch dishes for wed were classified; no meat item was found.",
+            "location": "#varv-lunch"
+          },
+          {
+            "id": "thu-dish-1",
+            "type": "menu_text",
+            "quote": "Duck leg, Puy lentils, tarragon, shallots, mustard, cornichons",
+            "location": "#varv-lunch"
+          },
+          {
+            "id": "thu-dish-2",
+            "type": "menu_text",
+            "quote": "Pasta casarecce, parmesan sauce, artichoke, oregano",
+            "location": "#varv-lunch"
+          },
+          {
+            "id": "thu-classified",
+            "type": "complete_day_classification",
+            "quote": "All Varv lunch dishes for thu were classified; no fish item was found.",
+            "location": "#varv-lunch"
+          },
+          {
+            "id": "fri-dish-1",
+            "type": "menu_text",
+            "quote": "Schnitzel, potatoes, peas, Café de Paris, gravy",
+            "location": "#varv-lunch"
+          },
+          {
+            "id": "fri-dish-2",
+            "type": "menu_text",
+            "quote": "Puy lentils, pumpkin purée, braised endive, parsley",
+            "location": "#varv-lunch"
+          },
+          {
+            "id": "fri-classified",
+            "type": "complete_day_classification",
+            "quote": "All Varv lunch dishes for fri were classified; no fish item was found.",
+            "location": "#varv-lunch"
+          }
+        ]
+      },
+      "current": {
+        "freshness": {
+          "verified": false,
+          "failure_reason": "missing_iso_period"
+        },
+        "days": {
+          "mon": {
+            "status": "open",
+            "categories": {
+              "meat": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              },
+              "fish": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              },
+              "vegetarian": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              }
+            }
+          },
+          "tue": {
+            "status": "open",
+            "categories": {
+              "meat": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              },
+              "fish": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              },
+              "vegetarian": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              }
+            }
+          },
+          "wed": {
+            "status": "open",
+            "categories": {
+              "meat": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              },
+              "fish": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              },
+              "vegetarian": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              }
+            }
+          },
+          "thu": {
+            "status": "open",
+            "categories": {
+              "meat": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              },
+              "fish": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              },
+              "vegetarian": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              }
+            }
+          },
+          "fri": {
+            "status": "open",
+            "categories": {
+              "meat": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              },
+              "fish": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              },
+              "vegetarian": {
+                "state": "not_confirmed",
+                "coverage": "partial",
+                "reason": "Menu structure found, but current ISO week and year were not verified."
+              }
+            }
+          }
+        }
+      },
+      "diagnostics": {
+        "last_known_good": null
+      }
+    }
+  ]
 }
