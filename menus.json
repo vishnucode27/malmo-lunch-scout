@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-29T08:30+01:00",
+  "generated_at": "2026-12-30T08:18+01:00",
   "timezone": "Europe/Stockholm",
   "current_period": {
     "iso_year": 2026,
@@ -18,10 +18,10 @@
       "restaurant_id": "ubatshallen",
       "source": {
         "url": "https://www.ubatshallen.se/modern-svensk-husmanskost/",
-        "retrieved_at": "2026-12-29T08:30+01:00",
+        "retrieved_at": "2026-12-30T08:18+01:00",
         "status": "success",
         "content_type": "text/html",
-        "content_sha256": "bf03ff730155c619b4ac43836e02a876e696abaabcaaa1e991a1c15bc04ad0af",
+        "content_sha256": "cd26c2d943f96694f45057be8fbbe890be3be046381cfc8791ac886aa7d8ef26",
         "parser_version": "ubatshallen-html-v1",
         "coverage": "complete",
         "evidence": [
@@ -281,10 +281,10 @@
       "restaurant_id": "p2",
       "source": {
         "url": "https://restaurangp2.se/",
-        "retrieved_at": "2026-12-29T08:30+01:00",
+        "retrieved_at": "2026-12-30T08:18+01:00",
         "status": "success",
         "content_type": "text/html",
-        "content_sha256": "8d3eb1c33da55c92896757fa1f7aee9901b763ff0cf38805dda5a79dd67a1ef1",
+        "content_sha256": "4ae65605937107ae44084293c38800cf0bec6a50bfc6bfc59b833b2df3ac50f0",
         "parser_version": "p2-html-v1",
         "coverage": "partial",
         "evidence": [
@@ -496,10 +496,10 @@
       "restaurant_id": "miamarias",
       "source": {
         "url": "https://miamarias.nu/lunch/",
-        "retrieved_at": "2026-12-29T08:30+01:00",
+        "retrieved_at": "2026-12-30T08:18+01:00",
         "status": "success",
         "content_type": "text/html",
-        "content_sha256": "84cdffe846d43071c599e68402f5edc4fe936da11e6d1bcc6b40720842eba43e",
+        "content_sha256": "59163779bfb0639c889918b5d4484332527fa369413c48ae03178f2a01999ea9",
         "parser_version": "miamarias-html-v2",
         "coverage": "partial",
         "evidence": []
@@ -620,7 +620,7 @@
       "restaurant_id": "lokal-17",
       "source": {
         "url": "https://lokal17.se/",
-        "retrieved_at": "2026-12-29T08:30+01:00",
+        "retrieved_at": "2026-12-30T08:18+01:00",
         "status": "unavailable",
         "error": "parser_not_implemented",
         "content_type": null,
@@ -715,10 +715,10 @@
       "restaurant_id": "varv",
       "source": {
         "url": "https://www.varvmalmo.com/menus",
-        "retrieved_at": "2026-12-29T08:30+01:00",
+        "retrieved_at": "2026-12-30T08:18+01:00",
         "status": "success",
         "content_type": "text/html",
-        "content_sha256": "72a781f006cff18c750be51e85b8a55268a074f5bcca5a660da93c14b1540643",
+        "content_sha256": "c0317016bba1e6c4a49aa3f9a7fb7133fd3b4a8a45270b0ab6db406020068e41",
         "parser_version": "varv-html-v1",
         "coverage": "complete",
         "evidence": [
